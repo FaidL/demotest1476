@@ -1,0 +1,28 @@
+┌─────────────────┐     ┌─────────────────┐     ┌─────────────────┐
+│    Products     │     │     Orders      │     │    Customers    │
+├─────────────────┤     ├─────────────────┤     ├─────────────────┤
+│ PK │ product_id │◄────│ FK │ product_id │     │ PK │ customer_id│
+│    │ name       │     │ PK │ order_id   │     │    │ full_name  │
+│    │ category   │     │ FK │ customer_id│────►│    │ phone      │
+│    │ stock      │     │    │ quantity   │     │    │ email      │
+│    │ price      │     │    │ order_date │     │    │ address    │
+│    │ image_url  │     │    │ status     │     │    │ created_at │
+└─────────────────┘     └─────────────────┘     └─────────────────┘
+
+┌─────────────────┐     ┌─────────────────┐     ┌─────────────────┐
+│     Users       │     │    Categories   │     │   OrderItems    │
+├─────────────────┤     ├─────────────────┤     ├─────────────────┤
+│ PK │ user_id    │     │ PK │category_id │     │ PK │ item_id   │
+│    │ login      │     │    │ name       │     │ FK │ order_id   │
+│    │ password   │     │    │ parent_id  │────┐│ FK │ product_id │
+│    │ role       │─────│    │ sort_order │    ││    │ quantity   │
+│    │ customer_id│───┐ │    │ is_active  │    ││    │ price_at_time│
+└─────────────────┘   │ └─────────────────┘    │└─────────────────┘
+                       │                        │
+                       │ ┌─────────────────┐    │
+                       │ │   UserRoles     │    │
+                       │ ├─────────────────┤    │
+                       │ │ PK │ role_id    │    │
+                       │ │    │ role_name  │    │
+                       │ └─────────────────┘    │
+                       └────────────────────────┘

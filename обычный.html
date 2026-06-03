@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ОбувьМаг - Система учёта товаров</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%232c3e66'/%3E%3C/svg%3E">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Карточки и компоненты */
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .login-card {
+            max-width: 400px;
+            margin: 100px auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .company-name {
+            font-size: 24px;
+            font-weight: bold;
+            color: #2c3e66;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            background: #f0f0f0;
+            padding: 8px 16px;
+            border-radius: 40px;
+        }
+
+        .role-badge {
+            background: #2c3e66;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+            font-size: 14px;
+        }
+
+        button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .btn-primary {
+            background: #2c3e66;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #1e2a4a;
+        }
+
+        .btn-danger {
+            background: #c0392b;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #a93226;
+        }
+
+        .btn-secondary {
+            background: #95a5a6;
+            color: white;
+        }
+
+        .btn-success {
+            background: #27ae60;
+            color: white;
+        }
+
+        .btn-warning {
+            background: #f39c12;
+            color: white;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            overflow-x: auto;
+            display: block;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #2c3e66;
+        }
+
+        tr:hover {
+            background: #f5f5f5;
+        }
+
+        /* Специальные стили для строк товара */
+        .high-discount-row {
+            background-color: #2E8B57 !important;
+            color: white;
+        }
+        .high-discount-row td {
+            color: white;
+        }
+        .high-discount-row .discounted-price {
+            color: #ffcccc;
+        }
+        .high-discount-row .final-price {
+            color: white;
+        }
+
+        .out-of-stock-row {
+            background-color: #add8e6 !important;
+        }
+
+        .discounted-price {
+            text-decoration: line-through;
+            color: red;
+            margin-right: 8px;
+        }
+
+        .final-price {
+            font-weight: bold;
+            color: #2c3e66;
+        }
+
+        .product-image {
+            width: 50px;
+            height: 50px;
+            object-fit: cover;
+            border-radius: 8px;
+            background: #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .admin-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .admin-actions button {
+            padding: 4px 10px;
+            font-size: 12px;
+        }
+
+        .filter-bar {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .filter-bar input, .filter-bar select {
+            width: auto;
+            min-width: 150px;
+        }
+
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 24px;
+            border-radius: 16px;
+            width: 500px;
+            max-width: 90%;
+        }
+
+        .error-message {
+            color: #c0392b;
+            font-size: 14px;
+            margin-top: 8px;
+        }
+
+        .stock-warning {
+            font-weight: bold;
+        }
+
+        @media (max-width: 768px) {
+            .app-container {
+                padding: 12px;
+            }
+            th, td {
+                padding: 8px;
+                font-size: 12px;
+            }
+        }
+    </style>
+    <script crossorigin src="https://unpkg.com/react@18.2.0/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18.2.0/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        // ========== ДАННЫЕ (эмуляция БД) ==========
+        let currentUser = null;
+        
+        // База пользователей
+        const usersDB = [
+            { id: 1, login: 'client', password: '1', role: 'client' },
+            { id: 2, login: 'manager', password: '1', role: 'manager' },
+            { id: 3, login: 'admin', password: '1', role: 'admin' },
+        ];
+
+        // Начальные товары
+        let productsDB = [
+            { id: 1, name: 'Кроссовки Nike Air Max', category: 'Кроссовки', description: 'Удобные беговые кроссовки', manufacturer: 'Nike', supplier: 'СпортТорг', price: 12000, unit: 'пара', quantity: 25, discount: 10, image: '' },
+            { id: 2, name: 'Ботинки Timberland', category: 'Ботинки', description: 'Непромокаемые, кожа', manufacturer: 'Timberland', supplier: 'ОбувьМир', price: 25000, unit: 'пара', quantity: 8, discount: 20, image: '' },
+            { id: 3, name: 'Туфли мужские классические', category: 'Туфли', description: 'Кожаная подошва', manufacturer: 'ECCO', supplier: 'ОбувьМир', price: 18000, unit: 'пара', quantity: 0, discount: 5, image: '' },
+            { id: 4, name: 'Сандалии детские', category: 'Сандалии', description: 'Лёгкие, дышащие', manufacturer: 'Котофей', supplier: 'ДетМир', price: 3500, unit: 'пара', quantity: 45, discount: 25, image: '' },
+            { id: 5, name: 'Сапоги женские', category: 'Сапоги', description: 'Утеплённые', manufacturer: 'Ralf Ringer', supplier: 'ОбувьМир', price: 15500, unit: 'пара', quantity: 12, discount: 18, image: '' },
+            { id: 6, name: 'Кеды Converse', category: 'Кеды', description: 'Классические высокие', manufacturer: 'Converse', supplier: 'СпортТорг', price: 8900, unit: 'пара', quantity: 30, discount: 7, image: '' },
+        ];
+
+        let nextId = 7;
+
+        // Функции работы с данными
+        const getProducts = () => [...productsDB];
+        const saveProducts = (newProducts) => { productsDB = newProducts; };
+        
+        const getCurrentUser = () => currentUser;
+        const setCurrentUser = (user) => { currentUser = user; };
+
+        // Картинка-заглушка
+        const getProductImage = () => {
+            return 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="50" height="50" viewBox="0 0 100 100"%3E%3Crect width="100" height="100" fill="%23ddd"/%3E%3Ctext x="50" y="55" font-size="12" text-anchor="middle" fill="%23999"%3EФОТО%3C/text%3E%3C/svg%3E';
+        };
+
+        // ========== КОМПОНЕНТ ВХОДА ==========
+        const LoginForm = ({ onLogin, onGuest, error }) => {
+            const [login, setLogin] = React.useState('');
+            const [password, setPassword] = React.useState('');
+
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                onLogin(login, password);
+            };
+
+            return (
+                <div className="card login-card">
+                    <div style={{ textAlign: 'center', marginBottom: '24px' }}>
+                        <h2 style={{ marginTop: '12px', color: '#2c3e66' }}>ОбувьМаг</h2>
+                        <p style={{ color: '#666' }}>Вход в систему учёта товаров</p>
+                    </div>
+                    <form onSubmit={handleSubmit}>
+                        <div className="form-group">
+                            <label>Логин</label>
+                            <input 
+                                type="text" 
+                                value={login} 
+                                onChange={(e) => setLogin(e.target.value)}
+                                placeholder="client / manager / admin"
+                                required
+                            />
+                        </div>
+                        <div className="form-group">
+                            <label>Пароль</label>
+                            <input 
+                                type="password" 
+                                value={password} 
+                                onChange={(e) => setPassword(e.target.value)}
+                                placeholder="пароль: 1"
+                                required
+                            />
+                        </div>
+                        {error && <div className="error-message">{error}</div>}
+                        <button type="submit" className="btn-primary" style={{ width: '100%', marginBottom: '12px' }}>Войти</button>
+                        <button type="button" onClick={onGuest} className="btn-secondary" style={{ width: '100%' }}>Продолжить как Гость</button>
+                    </form>
+                    <div style={{ marginTop: '20px', fontSize: '12px', color: '#999', textAlign: 'center' }}>
+                        <p>Тестовые учётки:</p>
+                        <p>client / 1 | manager / 1 | admin / 1</p>
+                    </div>
+                </div>
+            );
+        };
+
+        // ========== ТАБЛИЦА ТОВАРОВ ==========
+        const ProductsTable = ({ products, userRole, onEdit, onDelete, canManage }) => {
+            const [search, setSearch] = React.useState('');
+            const [categoryFilter, setCategoryFilter] = React.useState('');
+            const [sortBy, setSortBy] = React.useState('name');
+            const [sortOrder, setSortOrder] = React.useState('asc');
+            
+            const categories = [...new Set(products.map(p => p.category))];
+
+            let filtered = [...products];
+            
+            if (canManage) {
+                if (search) {
+                    filtered = filtered.filter(p => p.name.toLowerCase().includes(search.toLowerCase()) || p.manufacturer.toLowerCase().includes(search.toLowerCase()));
+                }
+                if (categoryFilter) {
+                    filtered = filtered.filter(p => p.category === categoryFilter);
+                }
+                if (sortBy) {
+                    filtered.sort((a, b) => {
+                        let aVal = a[sortBy];
+                        let bVal = b[sortBy];
+                        if (sortBy === 'price') {
+                            aVal = parseFloat(aVal);
+                            bVal = parseFloat(bVal);
+                        }
+                        if (aVal < bVal) return sortOrder === 'asc' ? -1 : 1;
+                        if (aVal > bVal) return sortOrder === 'asc' ? 1 : -1;
+                        return 0;
+                    });
+                }
+            }
+
+            const getRowClassName = (product) => {
+                let classes = [];
+                if (product.quantity === 0) classes.push('out-of-stock-row');
+                else if (product.discount > 15) classes.push('high-discount-row');
+                return classes.join(' ');
+            };
+
+            const getPriceDisplay = (product) => {
+                const finalPrice = product.price * (1 - product.discount / 100);
+                if (product.discount > 0) {
+                    return (
+                        <>
+                            <span className="discounted-price">{product.price.toFixed(2)} руб.</span>
+                            <span className="final-price">{finalPrice.toFixed(2)} руб.</span>
+                        </>
+                    );
+                }
+                return <span>{product.price.toFixed(2)} руб.</span>;
+            };
+
+            return (
+                <div>
+                    {canManage && (
+                        <div className="filter-bar">
+                            <input 
+                                type="text" 
+                                placeholder="Поиск по названию/производителю..." 
+                                value={search}
+                                onChange={(e) => setSearch(e.target.value)}
+                            />
+                            <select value={categoryFilter} onChange={(e) => setCategoryFilter(e.target.value)}>
+                                <option value="">Все категории</option>
+                                {categories.map(cat => <option key={cat} value={cat}>{cat}</option>)}
+                            </select>
+                            <select onChange={(e) => { setSortBy(e.target.value); setSortOrder('asc'); }} value={sortBy}>
+                                <option value="name">Сортировка: по названию</option>
+                                <option value="price">Сортировка: по цене</option>
+                                <option value="quantity">Сортировка: по количеству</option>
+                            </select>
+                            <button onClick={() => setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc')} className="btn-secondary">
+                                {sortOrder === 'asc' ? 'Возр.' : 'Убыв.'}
+                            </button>
+                        </div>
+                    )}
+                    <div style={{ overflowX: 'auto' }}>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Фото</th>
+                                    <th>Наименование</th>
+                                    <th>Категория</th>
+                                    <th>Описание</th>
+                                    <th>Производитель</th>
+                                    <th>Поставщик</th>
+                                    <th>Цена</th>
+                                    <th>Ед.</th>
+                                    <th>Кол-во</th>
+                                    <th>Скидка</th>
+                                    {canManage && <th>Действия</th>}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {filtered.map(product => (
+                                    <tr key={product.id} className={getRowClassName(product)}>
+                                        <td><img src={getProductImage()} className="product-image" alt="товар" style={{ width: '50px', height: '50px' }} /></td>
+                                        <td>{product.name}</td>
+                                        <td>{product.category}</td>
+                                        <td>{product.description}</td>
+                                        <td>{product.manufacturer}</td>
+                                        <td>{product.supplier}</td>
+                                        <td>{getPriceDisplay(product)}</td>
+                                        <td>{product.unit}</td>
+                                        <td className={product.quantity === 0 ? 'stock-warning' : ''}>{product.quantity}</td>
+                                        <td>{product.discount}%</td>
+                                        {canManage && (
+                                            <td className="admin-actions">
+                                                <button onClick={() => onEdit(product)} className="btn-warning">Ред.</button>
+                                                <button onClick={() => onDelete(product.id)} className="btn-danger">Уд.</button>
+                                            </td>
+                                        )}
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            );
+        };
+
+        // ========== МОДАЛЬНОЕ ОКНО ==========
+        const ProductModal = ({ product, onSave, onClose }) => {
+            const [formData, setFormData] = React.useState(product || {
+                name: '', category: '', description: '', manufacturer: '', supplier: '', price: 0, unit: 'пара', quantity: 0, discount: 0
+            });
+
+            const handleChange = (e) => {
+                setFormData({ ...formData, [e.target.name]: e.target.value });
+            };
+
+            const handleSubmit = () => {
+                onSave({ ...formData, price: parseFloat(formData.price), quantity: parseInt(formData.quantity), discount: parseFloat(formData.discount) });
+            };
+
+            return (
+                <div className="modal" onClick={onClose}>
+                    <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+                        <h3>{product ? 'Редактировать товар' : 'Добавить товар'}</h3>
+                        <div className="form-group">
+                            <label>Наименование</label>
+                            <input name="name" value={formData.name} onChange={handleChange} required />
+                        </div>
+                        <div className="form-group">
+                            <label>Категория</label>
+                            <input name="category" value={formData.category} onChange={handleChange} />
+                        </div>
+                        <div className="form-group">
+                            <label>Описание</label>
+                            <textarea name="description" value={formData.description} onChange={handleChange} />
+                        </div>
+                        <div className="form-group">
+                            <label>Производитель</label>
+                            <input name="manufacturer" value={formData.manufacturer} onChange={handleChange} />
+                        </div>
+                        <div className="form-group">
+                            <label>Поставщик</label>
+                            <input name="supplier" value={formData.supplier} onChange={handleChange} />
+                        </div>
+                        <div className="form-group">
+                            <label>Цена (руб.)</label>
+                            <input name="price" type="number" value={formData.price} onChange={handleChange} />
+                        </div>
+                        <div className="form-group">
+                            <label>Единица измерения</label>
+                            <input name="unit" value={formData.unit} onChange={handleChange} />
+                        </div>
+                        <div className="form-group">
+                            <label>Количество на складе</label>
+                            <input name="quantity" type="number" value={formData.quantity} onChange={handleChange} />
+                        </div>
+                        <div className="form-group">
+                            <label>Скидка (%)</label>
+                            <input name="discount" type="number" value={formData.discount} onChange={handleChange} />
+                        </div>
+                        <div style={{ display: 'flex', gap: '12px', marginTop: '20px' }}>
+                            <button onClick={handleSubmit} className="btn-success">Сохранить</button>
+                            <button onClick={onClose} className="btn-secondary">Отмена</button>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // ========== ГЛАВНЫЙ КОМПОНЕНТ ==========
+        const App = () => {
+            const [user, setUser] = React.useState(null);
+            const [products, setProducts] = React.useState([]);
+            const [view, setView] = React.useState('login');
+            const [loginError, setLoginError] = React.useState('');
+            const [modalProduct, setModalProduct] = React.useState(null);
+
+            React.useEffect(() => {
+                setProducts(getProducts());
+                const savedUser = getCurrentUser();
+                if (savedUser) {
+                    setUser(savedUser);
+                    setView('products');
+                }
+            }, []);
+
+            const handleLogin = (login, password) => {
+                const found = usersDB.find(u => u.login === login && u.password === password);
+                if (found) {
+                    setCurrentUser(found);
+                    setUser(found);
+                    setView('products');
+                    setLoginError('');
+                } else {
+                    setLoginError('Неверный логин или пароль');
+                }
+            };
+
+            const handleGuest = () => {
+                const guestUser = { id: 0, login: 'guest', password: '', role: 'guest' };
+                setCurrentUser(guestUser);
+                setUser(guestUser);
+                setView('products');
+            };
+
+            const handleLogout = () => {
+                setCurrentUser(null);
+                setUser(null);
+                setView('login');
+            };
+
+            const addOrUpdateProduct = (productData) => {
+                let newProducts;
+                if (productData.id) {
+                    newProducts = products.map(p => p.id === productData.id ? { ...productData, id: productData.id } : p);
+                } else {
+                    const newId = nextId++;
+                    newProducts = [...products, { ...productData, id: newId }];
+                }
+                saveProducts(newProducts);
+                setProducts(newProducts);
+                setModalProduct(null);
+            };
+
+            const deleteProduct = (id) => {
+                if (window.confirm('Удалить товар?')) {
+                    const newProducts = products.filter(p => p.id !== id);
+                    saveProducts(newProducts);
+                    setProducts(newProducts);
+                }
+            };
+
+            if (view === 'login') {
+                return <LoginForm onLogin={handleLogin} onGuest={handleGuest} error={loginError} />;
+            }
+
+            const canManage = user && (user.role === 'admin' || user.role === 'manager');
+            const isAdmin = user && user.role === 'admin';
+            const roleDisplay = { admin: 'Администратор', manager: 'Менеджер', client: 'Клиент', guest: 'Гость' }[user.role] || 'Пользователь';
+
+            return (
+                <div className="app-container">
+                    <div className="card">
+                        <div className="header">
+                            <div className="logo-area">
+                                <span className="company-name">ОбувьМаг</span>
+                            </div>
+                            <div className="user-info">
+                                <span className="role-badge">{roleDisplay}</span>
+                                <button onClick={handleLogout} className="btn-danger">Выйти</button>
+                            </div>
+                        </div>
+                        
+                        {isAdmin && (
+                            <div style={{ marginBottom: '20px' }}>
+                                <button onClick={() => setModalProduct({})} className="btn-success">Добавить товар</button>
+                            </div>
+                        )}
+                        
+                        <ProductsTable 
+                            products={products} 
+                            userRole={user.role}
+                            canManage={canManage}
+                            onEdit={(p) => setModalProduct(p)}
+                            onDelete={deleteProduct}
+                        />
+                        
+                        {modalProduct && (
+                            <ProductModal 
+                                product={modalProduct.id ? modalProduct : null}
+                                onSave={addOrUpdateProduct}
+                                onClose={() => setModalProduct(null)}
+                            />
+                        )}
+                    </div>
+                    <div style={{ textAlign: 'center', marginTop: '20px', fontSize: '12px', color: '#999' }}>
+                        Демо-экзамен: подсветка строк — скидка &gt;15% (зелёный фон), нет на складе (голубой фон)
+                    </div>
+                </div>
+            );
+        };
+
+        ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+    </script>
+</body>
+</html>
